@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcade Premium do CFC</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{
+  min-height:100vh;
+  background:radial-gradient(circle at top,#5aa0ff,#2f67c8 42%,#173d82 76%,#0d2248);
+  color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden;
+}
+.tela{display:none;min-height:100vh;padding:18px;text-align:center}
+.ativa{display:block}
+h1{color:#ffd400;font-size:31px;margin:12px 0;text-shadow:2px 2px 4px #000}
+h2{font-size:22px;margin:12px 0}
+p{font-size:18px;line-height:1.4}
+button{background:#ffd400;color:#111;border:none;padding:15px 28px;border-radius:35px;font-size:20px;font-weight:bold;margin:10px;cursor:pointer;box-shadow:0 6px 0 #a98700}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #a98700}
+.logo{font-size:76px;margin:26px 0}
+.painel{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.30);border-radius:24px;padding:22px;margin:18px auto;max-width:520px}
+.seta{font-size:54px;color:#ffd400;margin-bottom:-22px;position:relative;z-index:20;filter:drop-shadow(0 0 7px #000)}
+.area-roleta{position:relative;width:330px;height:330px;margin:18px auto}
+.roleta{
+ width:330px;height:330px;border-radius:50%;border:8px solid #fff;position:relative;overflow:hidden;
+ background:conic-gradient(#e53935 0deg 60deg,#1e88e5 60deg 120deg,#43a047 120deg 180deg,#fdd835 180deg 240deg,#8e24aa 240deg 300deg,#fb8c00 300deg 360deg);
+ box-shadow:0 0 35px rgba(255,255,255,.42);transform:rotate(0deg);
+}
+.roleta::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 44%,rgba(255,255,255,.28) 45%,transparent 48%),linear-gradient(120deg,transparent 35%,rgba(255,255,255,.18),transparent 65%);pointer-events:none}
+.nome-setor{position:absolute;width:124px;height:34px;left:95px;top:144px;transform-origin:70px 20px;font-size:13px;font-weight:900;color:#fff;text-shadow:2px 2px 3px #000;text-align:center;line-height:1.05}
+.s1{transform:rotate(30deg) translateY(-119px)}.s2{transform:rotate(90deg) translateY(-119px)}.s3{transform:rotate(150deg) translateY(-119px)}.s4{transform:rotate(210deg) translateY(-119px)}.s5{transform:rotate(270deg) translateY(-119px)}.s6{transform:rotate(330deg) translateY(-119px)}
+.centro{position:absolute;width:92px;height:92px;background:#111;border:5px solid #fff;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;justify-content:center;align-items:center;font-size:42px;z-index:5;box-shadow:0 0 15px #000}
+.resultado{font-size:23px;color:#ffd400;font-weight:bold;margin-top:12px;min-height:40px}
+.card{background:#fff;color:#111;border-radius:24px;padding:18px;margin:15px auto 50px;font-size:20px;line-height:1.35;text-align:left;max-width:680px;max-height:72vh;overflow:auto}
+.card strong{color:#092b62}
+.opcao{width:100%;display:block;background:#f0f0f0;color:#111;box-shadow:none;border-radius:16px;padding:14px;margin:10px 0;font-size:18px;text-align:left}
+.opcao:disabled{opacity:1}
+.correta{background:#17a64a!important;color:#fff!important}
+.errada{background:#d62828!important;color:#fff!important}
+.comentario{margin-top:14px;background:#fff3bf;color:#111;padding:13px;border-radius:15px;font-size:17px}
+.placar{font-size:32px;color:#ffd400;margin:22px 0;font-weight:bold}
+.confete{font-size:38px;animation:pular .7s infinite alternate}
+@keyframes pular{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+footer{position:fixed;bottom:7px;left:0;width:100%;text-align:center;font-size:13px;color:#fff}
+@media(max-width:390px){
+ h1{font-size:27px}.area-roleta{width:300px;height:300px}.roleta{width:300px;height:300px}
+ .nome-setor{left:80px;top:130px}.centro{width:82px;height:82px;font-size:36px}
+ .s1{transform:rotate(30deg) translateY(-106px)}.s2{transform:rotate(90deg) translateY(-106px)}.s3{transform:rotate(150deg) translateY(-106px)}.s4{transform:rotate(210deg) translateY(-106px)}.s5{transform:rotate(270deg) translateY(-106px)}.s6{transform:rotate(330deg) translateY(-106px)}
+}
+</style>
+</head>
+<body>
+<div class="tela ativa" id="menu">
+ <h1>🎮 ARCADE PREMIUM DO CFC</h1>
+ <h2>Curso de Contabilidade Professor Moreira</h2>
+ <div class="logo">🎡</div>
+ <div class="painel">
+  <p>Gire a roleta, aperte <b>PARAR</b> e responda ao quiz sorteado.</p>
+  <p><b>30 questões pequenas</b> com comentário após cada resposta.</p>
+  <button onclick="abrirTela('roletaTela')">COMEÇAR</button>
+ </div>
+</div>
+<div class="tela" id="roletaTela">
+ <h1>🎡 ROLETA DO CFC</h1>
+ <p>Aperte para girar. Depois aperte novamente para parar.</p>
+ <div class="seta">▼</div>
+ <div class="area-roleta">
+  <div class="roleta" id="roleta">
+   <div class="nome-setor s1">CONT.<br>GERAL</div>
+   <div class="nome-setor s2">CUSTOS</div>
+   <div class="nome-setor s3">PÚBLICA</div>
+   <div class="nome-setor s4">AUDITORIA</div>
+   <div class="nome-setor s5">PERÍCIA</div>
+   <div class="nome-setor s6">ÉTICA</div>
+   <div class="centro">🎯</div>
+  </div>
+ </div>
+ <button id="botaoRoleta" onclick="controlarRoleta()">GIRAR ROLETA</button>
+ <div class="resultado" id="resultadoRoleta"></div>
+</div>
+<div class="tela" id="quizTela">
+ <h1 id="tituloQuiz">Quiz</h1>
+ <div class="card">
+  <div id="pergunta"></div>
+  <div id="alternativas"></div>
+  <div id="comentario"></div>
+ </div>
+</div>
+<div class="tela" id="fimTela">
+ <h1>🏆 RESULTADO FINAL</h1>
+ <div class="painel">
+  <div class="confete">🎊 🎉 🎊</div>
+  <div class="placar" id="placarFinal"></div>
+  <button onclick="reiniciar()">GIRAR NOVAMENTE</button>
+  <button onclick="abrirTela('menu')">MENU INICIAL</button>
+ </div>
+</div>
+<footer>Curso de Contabilidade Professor Moreira</footer>
+<script>
+const materias=["Contabilidade Geral","Custos","Contabilidade Pública","Auditoria","Perícia","Ética"];
+const quizzes={"Contabilidade Geral": [{"pergunta": "O objeto da Contabilidade é:", "opcoes": ["O ativo", "A receita", "O patrimônio", "O balanço patrimonial"], "correta": 2, "comentario": "A Contabilidade tem como objeto o patrimônio, formado por bens, direitos e obrigações."}, {"pergunta": "A fórmula básica do Balanço Patrimonial é:", "opcoes": ["Ativo = Passivo + Patrimônio Líquido", "Ativo = Passivo - Patrimônio Líquido", "Ativo = Patrimônio Líquido - Passivo", "Patrimônio Líquido = Passivo x Ativo"], "correta": 0, "comentario": "A equação fundamental é Ativo = Passivo + Patrimônio Líquido."}, {"pergunta": "O conjunto de bens e direitos controlados pela empresa denomina-se:", "opcoes": ["Passivo", "Capital social", "Ativo", "Capital próprio"], "correta": 2, "comentario": "Ativo representa os bens e direitos controlados pela entidade."}, {"pergunta": "A riqueza líquida da entidade corresponde:", "opcoes": ["Ao caixa disponível", "Ao ativo menos o passivo", "À receita total", "Ao passivo exigível"], "correta": 1, "comentario": "Riqueza líquida é o Patrimônio Líquido: Ativo menos Passivo."}, {"pergunta": "Uma conta de natureza devedora é:", "opcoes": ["Fornecedores", "Estoques", "Capital social", "Impostos a pagar"], "correta": 1, "comentario": "Estoques pertencem ao Ativo, e contas do Ativo possuem, em regra, natureza devedora."}], "Custos": [{"pergunta": "No custeio por absorção, entram no custo do produto:", "opcoes": ["Apenas custos variáveis", "Custos fixos e variáveis de produção", "Apenas despesas comerciais", "Apenas despesas administrativas"], "correta": 1, "comentario": "No custeio por absorção, todos os custos de produção são apropriados aos produtos."}, {"pergunta": "Matéria-prima consumida na produção é:", "opcoes": ["Despesa financeira", "Custo direto", "Receita operacional", "Passivo circulante"], "correta": 1, "comentario": "A matéria-prima usada no produto é normalmente identificada diretamente, sendo custo direto."}, {"pergunta": "Comissão de vendedores é, normalmente:", "opcoes": ["Custo fabril", "Despesa comercial", "Estoque", "Custo indireto de fabricação"], "correta": 1, "comentario": "Comissão de vendedores está relacionada à venda, logo é despesa comercial."}, {"pergunta": "Aluguel da fábrica é classificado como:", "opcoes": ["Despesa administrativa", "Custo indireto de fabricação", "Receita", "Investimento"], "correta": 1, "comentario": "Por estar ligado ao ambiente de produção, é custo indireto de fabricação."}, {"pergunta": "Mão de obra direta é custo:", "opcoes": ["Comercial", "Financeiro", "Direto", "Administrativo"], "correta": 2, "comentario": "Quando pode ser identificada diretamente com o produto, a mão de obra é custo direto."}], "Contabilidade Pública": [{"pergunta": "Empenho é o estágio da despesa que:", "opcoes": ["Efetua o pagamento", "Cria obrigação de pagamento", "Arrecada receita", "Cancela a dotação"], "correta": 1, "comentario": "O empenho cria para o Estado uma obrigação de pagamento."}, {"pergunta": "Liquidação da despesa é o momento de:", "opcoes": ["Verificar o direito do credor", "Emitir cheque", "Abrir crédito adicional", "Anular receita"], "correta": 0, "comentario": "Na liquidação, verifica-se se o credor cumpriu sua parte e tem direito ao recebimento."}, {"pergunta": "Restos a pagar são despesas:", "opcoes": ["Pagas antes do empenho", "Empenhadas e não pagas até 31/12", "Sem previsão orçamentária", "Sempre canceladas"], "correta": 1, "comentario": "Restos a pagar são despesas empenhadas, mas não pagas até o encerramento do exercício."}, {"pergunta": "Receitas correntes servem, em regra, para:", "opcoes": ["Manter atividades públicas", "Comprar imóveis apenas", "Alienar bens", "Aumentar dívida"], "correta": 0, "comentario": "Receitas correntes financiam a manutenção das atividades do Estado."}, {"pergunta": "A despesa pública passa, em regra, por:", "opcoes": ["Empenho, liquidação e pagamento", "Arrecadação e recolhimento", "Lançamento e previsão", "Crédito e débito"], "correta": 0, "comentario": "Os estágios clássicos da despesa são empenho, liquidação e pagamento."}], "Auditoria": [{"pergunta": "O objetivo da auditoria independente é:", "opcoes": ["Garantir lucro", "Emitir opinião sobre demonstrações contábeis", "Substituir a administração", "Fazer escrituração"], "correta": 1, "comentario": "A auditoria independente busca obter evidência para emitir opinião sobre as demonstrações contábeis."}, {"pergunta": "Evidência de auditoria deve ser:", "opcoes": ["Apropriada e suficiente", "Sempre verbal", "Sempre informal", "Apenas documental"], "correta": 0, "comentario": "A evidência precisa ter qualidade (apropriada) e quantidade adequada (suficiente)."}, {"pergunta": "Ceticismo profissional significa:", "opcoes": ["Desconfiar sempre sem base", "Avaliar criticamente as evidências", "Aceitar tudo da administração", "Evitar testes"], "correta": 1, "comentario": "O ceticismo profissional exige postura questionadora e avaliação crítica das evidências."}, {"pergunta": "Risco de detecção é o risco de:", "opcoes": ["O auditor não detectar distorção relevante", "A empresa falir", "O cliente não pagar", "A receita cair"], "correta": 0, "comentario": "É o risco de os procedimentos do auditor não detectarem uma distorção relevante existente."}, {"pergunta": "Quem elabora as demonstrações contábeis é:", "opcoes": ["O auditor independente", "A administração da entidade", "O banco financiador", "O usuário externo"], "correta": 1, "comentario": "A administração é responsável pela elaboração das demonstrações; o auditor emite opinião."}], "Perícia": [{"pergunta": "O documento do perito do juízo é chamado de:", "opcoes": ["Parecer técnico", "Laudo pericial", "Ata comercial", "Relatório fiscal"], "correta": 1, "comentario": "O perito nomeado pelo juízo apresenta suas conclusões em laudo pericial."}, {"pergunta": "O assistente técnico apresenta:", "opcoes": ["Laudo pericial do juízo", "Parecer técnico", "Sentença", "Despacho"], "correta": 1, "comentario": "O assistente técnico, indicado pela parte, manifesta-se por parecer técnico."}, {"pergunta": "A perícia contábil busca:", "opcoes": ["Resolver questão técnica contábil", "Substituir o juiz", "Fiscalizar impostos", "Emitir nota fiscal"], "correta": 0, "comentario": "A perícia auxilia a solução de controvérsia ou constatação de fato técnico-contábil."}, {"pergunta": "Termo de diligência serve para:", "opcoes": ["Solicitar documentos e informações", "Aplicar multa", "Encerrar o processo", "Publicar balanço"], "correta": 0, "comentario": "O termo de diligência é usado pelo perito para solicitar documentos, informações ou esclarecimentos."}, {"pergunta": "Suspeição do perito está ligada à:", "opcoes": ["Falta de imparcialidade", "Falta de calculadora", "Ausência de internet", "Erro de digitação"], "correta": 0, "comentario": "Suspeição envolve circunstância que compromete a imparcialidade do perito."}], "Ética": [{"pergunta": "O contador deve atuar com:", "opcoes": ["Zelo, diligência e honestidade", "Promessa de aprovação", "Omissão de erros", "Publicidade enganosa"], "correta": 0, "comentario": "A NBC PG 01 exige zelo, diligência, honestidade, capacidade técnica e responsabilidade profissional."}, {"pergunta": "O sigilo profissional alcança:", "opcoes": ["Informações obtidas no exercício profissional", "Apenas dados bancários", "Somente documentos físicos", "Apenas contratos públicos"], "correta": 0, "comentario": "O contador deve guardar sigilo sobre o que souber em razão do exercício profissional."}, {"pergunta": "Se não estiver capacitado para o serviço, o contador deve:", "opcoes": ["Aceitar mesmo assim", "Recusar a indicação", "Prometer estudar depois", "Transferir sem avisar"], "correta": 1, "comentario": "É dever ético recusar trabalho quando não houver capacitação técnica para a especialização requerida."}, {"pergunta": "Circunstância adversa que gere risco deve ser:", "opcoes": ["Comunicada ao cliente em documento reservado", "Divulgada publicamente", "Ocultada sempre", "Ignorada"], "correta": 0, "comentario": "A norma exige comunicação reservada ao cliente quando houver circunstância adversa relevante."}, {"pergunta": "Divulgar dados sigilosos de cliente é:", "opcoes": ["Permitido sem autorização", "Vedado por ferir o sigilo profissional", "Obrigatório", "Permitido para marketing"], "correta": 1, "comentario": "A divulgação de informação sigilosa viola o dever de sigilo profissional."}]};
+let materiaSorteada="",indiceSorteado=0,questaoAtual=0,acertos=0,girando=false,parando=false,angulo=0,velocidade=0,animacao=null;
+function abrirTela(id){document.querySelectorAll(".tela").forEach(t=>t.classList.remove("ativa"));document.getElementById(id).classList.add("ativa");}
+function controlarRoleta(){if(!girando){iniciarGiroLivre();}else if(girando&&!parando){pararRoleta();}}
+function iniciarGiroLivre(){girando=true;parando=false;velocidade=42;document.getElementById("resultadoRoleta").innerHTML="Girando rápido...";document.getElementById("botaoRoleta").innerHTML="🛑 PARAR";document.getElementById("botaoRoleta").disabled=false;const r=document.getElementById("roleta");r.style.transition="none";animarGiro();}
+function animarGiro(){angulo+=velocidade;document.getElementById("roleta").style.transform=`rotate(${angulo}deg)`;animacao=requestAnimationFrame(animarGiro);}
+function pararRoleta(){
+ if(parando)return;parando=true;
+ document.getElementById("resultadoRoleta").innerHTML="Desacelerando...";
+ document.getElementById("botaoRoleta").innerHTML="AGUARDE...";
+ document.getElementById("botaoRoleta").disabled=true;
+ indiceSorteado=Math.floor(Math.random()*materias.length);
+ materiaSorteada=materias[indiceSorteado];
+ cancelAnimationFrame(animacao);
+ const setor=360/materias.length;
+ const centroDoSetor=indiceSorteado*setor+setor/2;
+
+ /*
+   CORREÇÃO:
+   Na conic-gradient do CSS, 0 grau fica no topo, exatamente onde está o ponteiro.
+   Portanto, para a fatia sorteada parar no ponteiro, o centro da fatia deve ir para 0 grau.
+   Antes havia um deslocamento de 270 graus, por isso o ponteiro apontava uma matéria
+   e o sistema abria outra.
+ */
+ const atual=((angulo%360)+360)%360;
+ let alvo=(360-centroDoSetor);
+ alvo=((alvo%360)+360)%360;
+
+ let diferenca=alvo-atual;
+ if(diferenca<0)diferenca+=360;
+
+ const anguloFinal=angulo+diferenca+(5*360);
+ const roleta=document.getElementById("roleta");
+ roleta.style.transition="transform 4.5s cubic-bezier(.08,.82,.17,1)";
+ roleta.style.transform=`rotate(${anguloFinal}deg)`;
+ angulo=anguloFinal;
+ setTimeout(()=>{
+  document.getElementById("resultadoRoleta").innerHTML="🎯 Sorteado: "+materiaSorteada;
+  girando=false;parando=false;
+  document.getElementById("botaoRoleta").disabled=false;
+  document.getElementById("botaoRoleta").innerHTML="GIRAR ROLETA";
+  setTimeout(()=>iniciarQuiz(),1300);
+ },4700);
+}
+function iniciarQuiz(){questaoAtual=0;acertos=0;document.getElementById("tituloQuiz").innerHTML=materiaSorteada;abrirTela("quizTela");mostrarQuestao();}
+function mostrarQuestao(){
+ const quiz=quizzes[materiaSorteada],q=quiz[questaoAtual];
+ document.getElementById("comentario").innerHTML="";
+ document.getElementById("pergunta").innerHTML=`<strong>Questão ${questaoAtual+1} de ${quiz.length}</strong><br><br>${q.pergunta}`;
+ let h="";
+ q.opcoes.forEach((opcao,i)=>{h+=`<button class="opcao" onclick="responder(${i})">${String.fromCharCode(65+i)}) ${opcao}</button>`;});
+ document.getElementById("alternativas").innerHTML=h;
+}
+function responder(indice){
+ const quiz=quizzes[materiaSorteada],q=quiz[questaoAtual],botoes=document.querySelectorAll(".opcao");
+ botoes.forEach(b=>b.disabled=true);
+ if(indice===q.correta){botoes[indice].classList.add("correta");acertos++;}else{botoes[indice].classList.add("errada");botoes[q.correta].classList.add("correta");}
+ document.getElementById("comentario").innerHTML=`<div class="comentario"><strong>Comentário:</strong><br>${q.comentario}</div>`;
+ setTimeout(()=>{questaoAtual++; if(questaoAtual<quiz.length)mostrarQuestao(); else finalizarQuiz();},3200);
+}
+function finalizarQuiz(){
+ abrirTela("fimTela");
+ const total=quizzes[materiaSorteada].length;
+ document.getElementById("placarFinal").innerHTML=`${materiaSorteada}<br><br>Você acertou ${acertos} de ${total}<br><br>${estrelas(acertos,total)}`;
+}
+function estrelas(acertos,total){const p=acertos/total;if(p===1)return "⭐⭐⭐⭐⭐";if(p>=.7)return "⭐⭐⭐⭐";if(p>=.5)return "⭐⭐⭐";if(p>=.3)return "⭐⭐";return "⭐";}
+function reiniciar(){document.getElementById("resultadoRoleta").innerHTML="";document.getElementById("botaoRoleta").innerHTML="GIRAR ROLETA";document.getElementById("botaoRoleta").disabled=false;abrirTela("roletaTela");}
+</script>
+</body>
+</html>
